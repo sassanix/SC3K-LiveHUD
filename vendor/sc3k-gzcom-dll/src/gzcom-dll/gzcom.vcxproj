@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{d620df65-e75d-4ea0-8065-3fe4eb6e0880}</ProjectGuid>
+    <RootNamespace>sc3kgzcomdll</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>gzcom</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>.\include</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>.\include</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="include\cGZMessage.h" />
+    <ClInclude Include="include\cGZResourceKey.h" />
+    <ClInclude Include="include\cGZWndProcHookData.h" />
+    <ClInclude Include="include\cIBoxX.h" />
+    <ClInclude Include="include\cICSCitySimulator.h" />
+    <ClInclude Include="include\cIGZApp.h" />
+    <ClInclude Include="include\cIGZCanvas.h" />
+    <ClInclude Include="include\cIGZCheatCodeManager.h" />
+    <ClInclude Include="include\cIGZClock.h" />
+    <ClInclude Include="include\cIGZCmdLine.h" />
+    <ClInclude Include="include\cIGZCOM.h" />
+    <ClInclude Include="include\cIGZCOMDirector.h" />
+    <ClInclude Include="include\cIGZCursor.h" />
+    <ClInclude Include="include\cIGZCursorManager.h" />
+    <ClInclude Include="include\cIGZDBRecord.h" />
+    <ClInclude Include="include\cIGZDBSegment.h" />
+    <ClInclude Include="include\cIGZFileSystem.h" />
+    <ClInclude Include="include\cIGZFrameWork.h" />
+    <ClInclude Include="include\cIGZFrameWorkHooks.h" />
+    <ClInclude Include="include\cIGZKeyboard.h" />
+    <ClInclude Include="include\cIGZLanguageManager.h" />
+    <ClInclude Include="include\cIGZLanguageUtility.h" />
+    <ClInclude Include="include\cIGZMessageServer.h" />
+    <ClInclude Include="include\cIGZMessageTarget.h" />
+    <ClInclude Include="include\cIGZRadio.h" />
+    <ClInclude Include="include\cIGZRadioStation.h" />
+    <ClInclude Include="include\cIGZRealtimeDebugDisplay.h" />
+    <ClInclude Include="include\cIGZRegistry.h" />
+    <ClInclude Include="include\cIGZResourceKeyList.h" />
+    <ClInclude Include="include\cIGZResourceManager.h" />
+    <ClInclude Include="include\cIGZString.h" />
+    <ClInclude Include="include\cIGZSystemService.h" />
+    <ClInclude Include="include\cIGZUnknown.h" />
+    <ClInclude Include="include\cIGZUnknownEnumerator.h" />
+    <ClInclude Include="include\cIGZUnknownList.h" />
+    <ClInclude Include="include\cIGZWin.h" />
+    <ClInclude Include="include\cIGZWinMgr.h" />
+    <ClInclude Include="include\cISC3AdvisorForBudget.h" />
+    <ClInclude Include="include\cISC3AdvisorForCityPlanning.h" />
+    <ClInclude Include="include\cISC3AdvisorForDemographics.h" />
+    <ClInclude Include="include\cISC3AdvisorForEnvironment.h" />
+    <ClInclude Include="include\cISC3AdvisorForPublicSafety.h" />
+    <ClInclude Include="include\cISC3AdvisorForTransportation.h" />
+    <ClInclude Include="include\cISC3AdvisorForUtilities.h" />
+    <ClInclude Include="include\cISC3AgentTypeTree.h" />
+    <ClInclude Include="include\cISC3AnimationTickManager.h" />
+    <ClInclude Include="include\cISC3App.h" />
+    <ClInclude Include="include\cISC3AppPreferences.h" />
+    <ClInclude Include="include\cISC3AppStateManager.h" />
+    <ClInclude Include="include\cISC3AuraLayer.h" />
+    <ClInclude Include="include\cISC3BaseAdvisor.h" />
+    <ClInclude Include="include\cISC3BudgetLayer.h" />
+    <ClInclude Include="include\cISC3Building.h" />
+    <ClInclude Include="include\cISC3BuildingLayer.h" />
+    <ClInclude Include="include\cISC3City.h" />
+    <ClInclude Include="include\cISC3CityAgent.h" />
+    <ClInclude Include="include\cISC3CityAgentType.h" />
+    <ClInclude Include="include\cISC3CityCellMap.h" />
+    <ClInclude Include="include\cISC3CityCellMapBase.h" />
+    <ClInclude Include="include\cISC3CityChangeReceiver.h" />
+    <ClInclude Include="include\cISC3CityDefinition.h" />
+    <ClInclude Include="include\cISC3CityLayer.h" />
+    <ClInclude Include="include\cISC3CityLayerManipulator.h" />
+    <ClInclude Include="include\cISC3CitySchemeMgr.h" />
+    <ClInclude Include="include\cISC3CitySpriteCellMap.h" />
+    <ClInclude Include="include\cISC3CitySpriteManager.h" />
+    <ClInclude Include="include\cISC3CityView.h" />
+    <ClInclude Include="include\cISC3CityViewIso.h" />
+    <ClInclude Include="include\cISC3CommercialLayer.h" />
+    <ClInclude Include="include\cISC3CrimeLayer.h" />
+    <ClInclude Include="include\cISC3DepartmentBudget.h" />
+    <ClInclude Include="include\cISC3DirtBag.h" />
+    <ClInclude Include="include\cISC3DirtGenerator.h" />
+    <ClInclude Include="include\cISC3DisasterLayer.h" />
+    <ClInclude Include="include\cISC3DisasterManager.h" />
+    <ClInclude Include="include\cISC3FireLayer.h" />
+    <ClInclude Include="include\cISC3IndustrialLayer.h" />
+    <ClInclude Include="include\cISC3Internet.h" />
+    <ClInclude Include="include\cISC3LandValueLayer.h" />
+    <ClInclude Include="include\cISC3OccAttribOverRide.h" />
+    <ClInclude Include="include\cISC3OccAttribOverRideContainer.h" />
+    <ClInclude Include="include\cISC3OccManIterator.h" />
+    <ClInclude Include="include\cISC3OccManIteratorTest.h" />
+    <ClInclude Include="include\cISC3Occupant.h" />
+    <ClInclude Include="include\cISC3OccupantAttrib.h" />
+    <ClInclude Include="include\cISC3OccupantAttribCache.h" />
+    <ClInclude Include="include\cISC3OccupantManager.h" />
+    <ClInclude Include="include\cISC3OccupantManagerAnim.h" />
+    <ClInclude Include="include\cISC3OrdinanceLayer.h" />
+    <ClInclude Include="include\cISC3PetitionerManager.h" />
+    <ClInclude Include="include\cISC3PluginBuildingMgr.h" />
+    <ClInclude Include="include\cISC3PoliceLayer.h" />
+    <ClInclude Include="include\cISC3PollutionLayer.h" />
+    <ClInclude Include="include\cISC3ResidentialLayer.h" />
+    <ClInclude Include="include\cISC3Valve.h" />
+    <ClInclude Include="include\cISC3ValveLayer.h" />
+    <ClInclude Include="include\cISC3WeatherLayer.h" />
+    <ClInclude Include="include\cISC3WinCityView.h" />
+    <ClInclude Include="include\cISC3WinCityViewCellCursor.h" />
+    <ClInclude Include="include\cISC3WinMain.h" />
+    <ClInclude Include="include\cISC3WorldLayer.h" />
+    <ClInclude Include="include\cISC3ZoneLayer.h" />
+    <ClInclude Include="include\cISCNScenarioLayer.h" />
+    <ClInclude Include="include\cISSStrtSimLayer.h" />
+    <ClInclude Include="include\cRZAutoRefCount.h" />
+    <ClInclude Include="include\cRZBaseString.h" />
+    <ClInclude Include="include\cRZCOMDllDirector.h" />
+    <ClInclude Include="include\cRZMessageCOMDirector.h" />
+    <ClInclude Include="include\cRZSysServPtr.h" />
+    <ClInclude Include="include\GZServDecls.h" />
+    <ClInclude Include="include\GZServPtrs.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\cRZBaseString.cpp" />
+    <ClCompile Include="src\cRZCOMDllDirector.cpp" />
+    <ClCompile Include="src\Directors\DumpCheatCodeDllDirector.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

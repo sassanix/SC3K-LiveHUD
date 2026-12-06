@@ -1,0 +1,83 @@
+# ==============================================================================
+# SC3K-LiveHUD Configuration
+# ==============================================================================
+# Place this file as:
+#   <SC3KU>\Apps\SC3K-LiveHUD.ini   (portable, next to the DLL)
+#   OR
+#   <Documents>\SimCity\SC3K-LiveHUD\SC3K-LiveHUD.ini
+#
+# In-game hotkeys (zero overlap with SC3K-ModernCamera, SC3K-ModernHotkeys, SC3K-CustomMusic):
+#   Alt+H        - Cycle HUD layout (standard -> detailed -> compact -> off)
+#   Alt+Shift+H  - Toggle HUD On / Off
+#   Alt+J        - Open full City Diagnostics Report dialog
+#
+# In-game cheat commands (Ctrl+Alt+Shift+C):
+#   LiveHud                                - Toggle HUD On / Off
+#   HudMode <compact|standard|detailed|off> - Switch HUD layout live
+#   HudPos <top|bottom>                    - Anchor HUD at top or bottom of viewport
+#   HudAlerts                              - Toggle proactive News Ticker alerts
+#   HudReport                              - Show full City Diagnostics Report dialog
+#   HudReload                              - Reload this INI live
+#   HudHelp                                - Show help dialog
+# ==============================================================================
+
+[general]
+# Master enable switch
+enabled = true
+
+# HUD layout mode:
+#   compact  - 1-line strip (Funds, Cashflow, Pop, RCI Demand, Approval, FPS)
+#   standard - 2-line strip (adds Debt, RCI Caps, EQ/LE, Land Value, Crime, Services, Pollution, Abandonment)
+#   detailed - 4-line Mayor Dashboard (adds Date/Speed, R/C/I Jobs, School/College/Hospital/Jail capacity, Landfill, Status)
+#   off      - Hidden (hotkey/command or proactive alerts still available)
+mode = standard
+
+# Screen anchor: top or bottom (automatically positioned clear of SC3K's sidebars & bottom bar)
+position = top
+
+# Allow dragging the HUD bar with the mouse (false = locked & non-intrusive)
+draggable = false
+
+# Show an optional 4px live R/C/I share color bar below the text lines
+show_rci_bar = false
+
+# Show live FPS counter in the HUD
+show_fps = true
+
+# Enable Alt+H / Alt+Shift+H / Alt+J hotkeys
+hotkeys_enabled = true
+
+# Refresh interval in milliseconds (250 - 5000)
+refresh_interval_ms = 500
+
+# Logging verbosity: off, normal, verbose
+log_level = normal
+
+
+[alerts]
+# Post proactive city health warnings to SC3K's News Ticker (and highlight them on the HUD)
+ticker_alerts = true
+
+# Minimum seconds between repeating the same alert type on the News Ticker (10 - 600)
+alert_cooldown_sec = 90
+
+# Warn when projected annual cashflow is negative
+alert_deficit = true
+
+# Warn when Police, Fire, School, College, or Health services are on strike
+alert_strikes = true
+
+# Warn when R, C, or I development cap usage reaches or exceeds this % (50 - 100; 0 = disabled)
+alert_cap_threshold_pct = 95
+
+# Warn when abandoned zoned tiles reach or exceed this count (0 = disabled)
+alert_abandoned_threshold = 25
+
+# Warn when uncollected garbage exists or free landfill capacity falls below this % (0 = disabled)
+alert_landfill_low_pct = 15
+
+# Warn when jail inmates exceed jail capacity or criminals are at large
+alert_jail_overcrowded = true
+
+# Warn when water treatment plants, incinerators, or recycling centers are aging out
+alert_aging_facilities = true

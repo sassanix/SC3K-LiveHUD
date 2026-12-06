@@ -1,0 +1,85 @@
+name: Build & Test SC3K-LiveHUD
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-msvc:
+    name: Build MSVC Win32 DLL & C++ Tests
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake (MSVC Win32)
+        run: cmake -B build -A Win32 -DSC3K_BUILD_PLUGIN=ON -DSC3K_BUILD_TESTS=ON
+
+      - name: Build Release DLL & Tests
+        run: cmake --build build --config Release
+
+      - name: Run C++ Unit Tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Package Release Archive
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/tools, dist/config | Out-Null
+          Copy-Item build/Release/SC3K-LiveHUD.dll dist/
+          Copy-Item config/SC3K-LiveHUD.ini.example dist/config/
+          Copy-Item tools/* dist/tools/
+          Copy-Item LICENSE, THIRD_PARTY_NOTICES.txt, README.md dist/
+          Compress-Archive -Path dist/* -DestinationPath SC3K-LiveHUD-win32.zip -Force
+          $dllHash = (Get-FileHash build/Release/SC3K-LiveHUD.dll -Algorithm SHA256).Hash.ToLower()
+          $zipHash = (Get-FileHash SC3K-LiveHUD-win32.zip -Algorithm SHA256).Hash.ToLower()
+          @(
+            "$dllHash  SC3K-LiveHUD.dll",
+            "$zipHash  SC3K-LiveHUD-win32.zip"
+          ) | Set-Content -Encoding ascii SHA256SUMS.txt
+          Get-Content SHA256SUMS.txt
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SC3K-LiveHUD-win32
+          path: |
+            SC3K-LiveHUD-win32.zip
+            SHA256SUMS.txt
+
+  test-linux:
+    name: Linux C++ Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build & Run Native C++ Unit Tests
+        run: |
+          cmake -B build-linux -DSC3K_BUILD_PLUGIN=OFF -DSC3K_BUILD_TESTS=ON
+          cmake --build build-linux -j
+          ctest --test-dir build-linux --output-on-failure
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-windows-msvc, test-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Windows Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: SC3K-LiveHUD-win32
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            SC3K-LiveHUD-win32.zip
+            SHA256SUMS.txt
+          generate_release_notes: true

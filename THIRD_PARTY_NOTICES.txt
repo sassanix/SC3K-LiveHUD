@@ -1,0 +1,19 @@
+THIRD-PARTY SOFTWARE NOTICES AND INFORMATION
+
+SC3K-LiveHUD builds upon the following third-party open-source component:
+
+1. sc3k-gzcom-dll
+   - Author: Nicholas Hayes (0xC0000054) and gzcom-dll contributors (Nelson Gomez, memo)
+   - Repository: https://github.com/0xC0000054/sc3k-gzcom-dll
+   - License: GNU Lesser General Public License, version 2.1 or later (LGPL-2.1-or-later)
+   - Full license text: vendor/sc3k-gzcom-dll/LICENSE.txt
+
+Note on Licensing:
+Original source code in this repository is licensed under the MIT License (see LICENSE).
+Because compiled binaries link against sc3k-gzcom-dll (LGPL-2.1-or-later), binary
+distributions must comply with LGPL-2.1+ (providing full source code or relinkable
+object files and preserving copyright notices).
+
+SimCity 3000 Unlimited is a trademark of Electronic Arts / Maxis.
+This project is an unofficial community plugin and is not affiliated with or endorsed by
+Electronic Arts or Maxis.
