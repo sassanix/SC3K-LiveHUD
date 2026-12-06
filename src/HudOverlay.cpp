@@ -56,7 +56,6 @@ constexpr int32_t kFtTypeVariableSans = 1;
 constexpr int32_t kFtTypeFixedSerif = 2;
 constexpr int32_t kFtTypeFixedSans = 3;
 constexpr uint32_t kFtStyleBold = 1;
-constexpr uint32_t kFtStyleShadow = 16;
 
 // Verified retail ApNewscast notification message ID.
 constexpr uint32_t kApMsgCreateNotificationWithTickerInfo = 0xa460ed02;
@@ -204,12 +203,12 @@ bool HudOverlay::AttachNativeLabels(cIGZCOM* com, cIGZWin* rootWin, const Plugin
     const AdaptiveHudMetrics metrics = HudLayout::ComputeMetrics(screenW, screenH, settings.fontSize);
 
     // Precompute native 16-bit RGB565 colors for the sleek dark-slate HUD card.
-    primaryBgColor_ = rootWin->MakeFillColor(14, 22, 34);
-    secondaryBgColor_ = rootWin->MakeFillColor(10, 16, 24);
-    warningBgColor_ = rootWin->MakeFillColor(44, 24, 10);
-    primaryFgColor_ = rootWin->MakeFillColor(244, 250, 255);
-    secondaryFgColor_ = rootWin->MakeFillColor(204, 226, 246);
-    warningFgColor_ = rootWin->MakeFillColor(255, 214, 88);
+    primaryBgColor_ = rootWin->MakeFillColor(16, 26, 40);
+    secondaryBgColor_ = rootWin->MakeFillColor(10, 18, 28);
+    warningBgColor_ = rootWin->MakeFillColor(46, 24, 8);
+    primaryFgColor_ = rootWin->MakeFillColor(255, 255, 255);
+    secondaryFgColor_ = rootWin->MakeFillColor(210, 232, 252);
+    warningFgColor_ = rootWin->MakeFillColor(255, 220, 88);
 
     if (!EnsureFontsForMetrics(metrics, rootWin))
     {
@@ -298,26 +297,31 @@ bool HudOverlay::EnsureFontsForMetrics(const AdaptiveHudMetrics& metrics, cIGZWi
 
     if (rootWin)
     {
-        primaryFgColor_ = rootWin->MakeFillColor(244, 250, 255);
-        secondaryFgColor_ = rootWin->MakeFillColor(204, 226, 246);
-        warningFgColor_ = rootWin->MakeFillColor(255, 214, 88);
+        primaryFgColor_ = rootWin->MakeFillColor(255, 255, 255);
+        secondaryFgColor_ = rootWin->MakeFillColor(210, 232, 252);
+        warningFgColor_ = rootWin->MakeFillColor(255, 220, 88);
     }
 
+    // Use Bold weight without FtStyle::Shadow on the dark opaque HUD panel:
+    // - Bold guarantees solid >=2px glyph stems under both Windows GDI and Wine/Proton FreeType
+    //   (preventing thin 1px stems from dropping out under GDI chroma-key thresholding).
+    // - Omitting FtStyle::Shadow avoids SC3K's (x+1, y+1) black shadow pixels overwriting
+    //   adjacent strokes inside glyphs on an already dark background.
     const uint32_t sz = static_cast<uint32_t>(metrics.fontSize);
-    cIGZUnknown* newPrimary = AcquireOutlineFont(fontSys_, sz, kFtStyleShadow, primaryFgColor_);
+    cIGZUnknown* newPrimary = AcquireOutlineFont(fontSys_, sz, kFtStyleBold, primaryFgColor_);
     if (!newPrimary)
     {
         return false;
     }
 
-    cIGZUnknown* newSecondary = AcquireOutlineFont(fontSys_, sz, kFtStyleShadow, secondaryFgColor_);
+    cIGZUnknown* newSecondary = AcquireOutlineFont(fontSys_, sz, kFtStyleBold, secondaryFgColor_);
     if (!newSecondary)
     {
         newSecondary = newPrimary;
         newSecondary->AddRef();
     }
 
-    cIGZUnknown* newWarning = AcquireOutlineFont(fontSys_, sz, kFtStyleBold | kFtStyleShadow, warningFgColor_);
+    cIGZUnknown* newWarning = AcquireOutlineFont(fontSys_, sz, kFtStyleBold, warningFgColor_);
     if (!newWarning)
     {
         newWarning = newPrimary;

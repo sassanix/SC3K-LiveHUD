@@ -47,7 +47,7 @@ namespace
 constexpr uint32_t kLiveHudDirectorID = 0xF19D4C82;
 constexpr uint32_t kLiveHudServiceID = 0xD28A5B91;
 constexpr uint32_t kMessageCheatIssued = 0x230E27AC;
-constexpr std::string_view kPluginVersion = "1.1.0";
+constexpr std::string_view kPluginVersion = "1.1.1";
 
 // Unique Cheat IDs
 constexpr uint32_t kCheatLiveHudToggle = 0x9D530301;
