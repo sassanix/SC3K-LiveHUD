@@ -30,6 +30,7 @@
 #include <array>
 #include <cctype>
 #include <cstdint>
+#include <cstdlib>
 #include <filesystem>
 #include <sstream>
 #include <string>
@@ -46,7 +47,7 @@ namespace
 constexpr uint32_t kLiveHudDirectorID = 0xF19D4C82;
 constexpr uint32_t kLiveHudServiceID = 0xD28A5B91;
 constexpr uint32_t kMessageCheatIssued = 0x230E27AC;
-constexpr std::string_view kPluginVersion = "1.0.0";
+constexpr std::string_view kPluginVersion = "1.1.0";
 
 // Unique Cheat IDs
 constexpr uint32_t kCheatLiveHudToggle = 0x9D530301;
@@ -56,11 +57,13 @@ constexpr uint32_t kCheatHudAlerts = 0x9D530304;
 constexpr uint32_t kCheatHudReport = 0x9D530305;
 constexpr uint32_t kCheatHudReload = 0x9D530306;
 constexpr uint32_t kCheatHudHelp = 0x9D530307;
+constexpr uint32_t kCheatHudScale = 0x9D530308;
 
-const std::array<std::pair<uint32_t, std::string_view>, 7> kCheatRegistrations = {
+const std::array<std::pair<uint32_t, std::string_view>, 8> kCheatRegistrations = {
     std::pair(kCheatLiveHudToggle, std::string_view("LiveHud")),
     std::pair(kCheatHudMode, std::string_view("HudMode")),
     std::pair(kCheatHudPos, std::string_view("HudPos")),
+    std::pair(kCheatHudScale, std::string_view("HudScale")),
     std::pair(kCheatHudAlerts, std::string_view("HudAlerts")),
     std::pair(kCheatHudReport, std::string_view("HudReport")),
     std::pair(kCheatHudReload, std::string_view("HudReload")),
@@ -188,6 +191,7 @@ public:
         const uint64_t nowMs = GetTickCount64();
         RecordFrameTick(nowMs);
         MaybeRefreshHud(nowMs, false);
+        overlay_.KeepPainted();
         return true;
     }
 
@@ -256,6 +260,7 @@ public:
         Logger::Get().Info(
             "SC3K-LiveHUD initialized (mode=" + PluginSettings::ModeToString(settings_.mode)
             + ", pos=" + PluginSettings::PositionToString(settings_.position)
+            + ", font=" + (settings_.fontSize == 0 ? std::string("auto") : std::to_string(settings_.fontSize) + "px")
             + ", alerts=" + (settings_.tickerAlerts ? "on" : "off") + ").");
         return true;
     }
@@ -338,6 +343,7 @@ private:
         {
             lastCityPtr_ = city;
             alerts_.Reset();
+            overlay_.OnCityChanged();
         }
 
         const CitySnapshot snap = CityTelemetryReader::Sample(app_, measuredFps_);
@@ -574,7 +580,7 @@ private:
                 HudOverlay::ShowDialog(
                     "SC3K Live HUD",
                     "Current position: " + PluginSettings::PositionToString(settings_.position)
-                        + "\n\nUsage: HudPos <top|bottom>");
+                        + "\n\nUsage: HudPos <top_left|top_center|top_right|bottom_left|bottom_center>");
                 break;
             }
             HudPosition newPos = settings_.position;
@@ -582,7 +588,9 @@ private:
             {
                 HudOverlay::ShowDialog(
                     "SC3K Live HUD",
-                    "Unknown position: " + args + "\n\nValid positions: top, bottom",
+                    "Unknown position: " + args
+                        + "\n\nValid positions: top_left, top_center, top_right, bottom_left, bottom_center"
+                        + "\n(Short aliases: tl, tc, tr, bl, bc, top, bottom)",
                     true);
                 break;
             }
@@ -591,6 +599,50 @@ private:
             HudOverlay::ShowDialog(
                 "SC3K Live HUD",
                 "HUD position set to: " + PluginSettings::PositionToString(settings_.position));
+            break;
+        }
+
+        case kCheatHudScale:
+        {
+            if (args.empty())
+            {
+                std::string current = (settings_.fontSize == 0)
+                    ? ("auto" + (overlay_.ActiveFontSize() > 0 ? (" (" + std::to_string(overlay_.ActiveFontSize()) + "px)") : std::string()))
+                    : (std::to_string(settings_.fontSize) + "px");
+                HudOverlay::ShowDialog(
+                    "SC3K Live HUD",
+                    "Current font size: " + current
+                        + "\n\nUsage: HudScale <auto|10-36>\n"
+                        + "Examples: HudScale auto, HudScale 16, HudScale 22");
+                break;
+            }
+            if (EqualsIgnoreCase(args, "auto") || args == "0")
+            {
+                settings_.fontSize = 0;
+                ApplyAndSaveSettings();
+                const std::string resolved = (overlay_.ActiveFontSize() > 0)
+                    ? (" (" + std::to_string(overlay_.ActiveFontSize()) + "px for current resolution)")
+                    : std::string();
+                HudOverlay::ShowDialog(
+                    "SC3K Live HUD",
+                    "HUD font scaling set to: auto" + resolved + ".");
+                break;
+            }
+            char* end = nullptr;
+            const long parsed = std::strtol(args.c_str(), &end, 10);
+            if (!end || end != args.c_str() + args.size() || parsed < 10 || parsed > 36)
+            {
+                HudOverlay::ShowDialog(
+                    "SC3K Live HUD",
+                    "Invalid font size: " + args + "\n\nValid values: auto, or an integer from 10 to 36 (pixels).",
+                    true);
+                break;
+            }
+            settings_.fontSize = static_cast<int>(parsed);
+            ApplyAndSaveSettings();
+            HudOverlay::ShowDialog(
+                "SC3K Live HUD",
+                "HUD font size set to: " + std::to_string(settings_.fontSize) + "px.");
             break;
         }
 
@@ -612,12 +664,16 @@ private:
             const bool loaded = settings_.Load(PluginPaths::SettingsFile());
             Logger::Get().SetLevel(settings_.logLevel);
             MaybeRefreshHud(GetTickCount64(), true);
+            const std::string fontLabel = (settings_.fontSize == 0)
+                ? ("auto" + (overlay_.ActiveFontSize() > 0 ? ("/" + std::to_string(overlay_.ActiveFontSize()) + "px") : std::string()))
+                : (std::to_string(settings_.fontSize) + "px");
             HudOverlay::ShowDialog(
                 "SC3K Live HUD",
                 loaded
                     ? ("Reloaded settings from:\n" + PluginPaths::SettingsFile().string()
                        + "\nMode: " + PluginSettings::ModeToString(settings_.mode)
-                       + " | Position: " + PluginSettings::PositionToString(settings_.position))
+                       + " | Pos: " + PluginSettings::PositionToString(settings_.position)
+                       + " | Font: " + fontLabel)
                     : ("Could not read settings file:\n" + PluginPaths::SettingsFile().string()),
                 !loaded);
             break;
@@ -625,10 +681,14 @@ private:
 
         case kCheatHudHelp:
         {
+            const std::string fontLabel = (settings_.fontSize == 0)
+                ? ("auto" + (overlay_.ActiveFontSize() > 0 ? (" (" + std::to_string(overlay_.ActiveFontSize()) + "px)") : std::string()))
+                : (std::to_string(settings_.fontSize) + "px");
             std::ostringstream ss;
             ss << "SC3K-LiveHUD v" << kPluginVersion << "\n"
                << "Mode: " << PluginSettings::ModeToString(settings_.mode)
-               << "  |  Position: " << PluginSettings::PositionToString(settings_.position)
+               << "  |  Pos: " << PluginSettings::PositionToString(settings_.position)
+               << "  |  Font: " << fontLabel
                << "  |  Alerts: " << (settings_.tickerAlerts ? "On" : "Off") << "\n\n"
                << "Hotkeys (zero conflict with ModernCamera, ModernHotkeys, CustomMusic):\n"
                << "  Alt+H        : Cycle layout (standard -> detailed -> compact -> off)\n"
@@ -636,7 +696,8 @@ private:
                << "  Alt+J        : Open Full City Diagnostics Report\n\n"
                << "Cheat Commands (Ctrl+Alt+Shift+C):\n"
                << "  LiveHud, HudMode <compact|standard|detailed|off>\n"
-               << "  HudPos <top|bottom>, HudAlerts, HudReport, HudReload\n\n"
+               << "  HudPos <top_left|top_center|top_right|bottom_left|bottom_center>\n"
+               << "  HudScale <auto|10-36>, HudAlerts, HudReport, HudReload\n\n"
                << "Config file:\n" << PluginPaths::SettingsFile().string();
             HudOverlay::ShowDialog("SC3K Live HUD - Help", ss.str());
             break;

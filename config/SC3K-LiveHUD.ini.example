@@ -12,13 +12,14 @@
 #   Alt+J        - Open full City Diagnostics Report dialog
 #
 # In-game cheat commands (Ctrl+Alt+Shift+C):
-#   LiveHud                                - Toggle HUD On / Off
-#   HudMode <compact|standard|detailed|off> - Switch HUD layout live
-#   HudPos <top|bottom>                    - Anchor HUD at top or bottom of viewport
-#   HudAlerts                              - Toggle proactive News Ticker alerts
-#   HudReport                              - Show full City Diagnostics Report dialog
-#   HudReload                              - Reload this INI live
-#   HudHelp                                - Show help dialog
+#   LiveHud                                                              - Toggle HUD On / Off
+#   HudMode <compact|standard|detailed|off>                              - Switch HUD layout live
+#   HudPos <top_left|top_center|top_right|bottom_left|bottom_center>     - Anchor HUD cleanly in viewport
+#   HudScale <auto|10-36>                                                - Set auto or custom pixel font size
+#   HudAlerts                                                            - Toggle proactive News Ticker alerts
+#   HudReport                                                            - Show full City Diagnostics Report dialog
+#   HudReload                                                            - Reload this INI live
+#   HudHelp                                                              - Show help dialog
 # ==============================================================================
 
 [general]
@@ -26,19 +27,30 @@
 enabled = true
 
 # HUD layout mode:
-#   compact  - 1-line strip (Funds, Cashflow, Pop, RCI Demand, Approval, FPS)
-#   standard - 2-line strip (adds Debt, RCI Caps, EQ/LE, Land Value, Crime, Services, Pollution, Abandonment)
+#   compact  - 1-line card (Funds, Cashflow, Pop, RCI Demand, Approval, FPS)
+#   standard - 2-line card (adds Debt, RCI Caps, EQ/LE, Land Value, Crime, Services, Pollution, Abandonment)
 #   detailed - 4-line Mayor Dashboard (adds Date/Speed, R/C/I Jobs, School/College/Hospital/Jail capacity, Landfill, Status)
 #   off      - Hidden (hotkey/command or proactive alerts still available)
 mode = standard
 
-# Screen anchor: top or bottom (automatically positioned clear of SC3K's sidebars & bottom bar)
-position = top
+# Screen anchor (automatically clears SC3K's right vertical toolbar and bottom ticker bar):
+#   top_left, top_center, top_right, bottom_left, bottom_center
+#   (legacy aliases `top` and `bottom` also work)
+position = top_left
 
-# Allow dragging the HUD bar with the mouse (false = locked & non-intrusive)
+# Font size in pixels:
+#   auto   - Automatically scales to your resolution (12px @ 600p, 14px @ 720p, 16px @ 1080p, 20px @ 1440p/UW, 26px @ 4K)
+#   10-36  - Manual pixel font size override
+font_size = auto
+
+# Optional pixel nudge relative to the chosen anchor
+offset_x = 0
+offset_y = 0
+
+# Allow dragging the fallback HUD bar with the mouse (false = locked & click-through)
 draggable = false
 
-# Show an optional 4px live R/C/I share color bar below the text lines
+# Show an optional 4px live R/C/I share color bar (applies in fallback mode)
 show_rci_bar = false
 
 # Show live FPS counter in the HUD
@@ -55,7 +67,7 @@ log_level = normal
 
 
 [alerts]
-# Post proactive city health warnings to SC3K's News Ticker (and highlight them on the HUD)
+# Post proactive city health warnings to SC3K's News Ticker (and highlight warning rows in amber)
 ticker_alerts = true
 
 # Minimum seconds between repeating the same alert type on the News Ticker (10 - 600)

@@ -136,20 +136,44 @@ HudMode PluginSettings::CycleNextMode(HudMode current)
 
 std::string PluginSettings::PositionToString(HudPosition pos)
 {
-    return (pos == HudPosition::Bottom) ? "bottom" : "top";
+    switch (pos)
+    {
+    case HudPosition::TopLeft:      return "top_left";
+    case HudPosition::TopCenter:    return "top_center";
+    case HudPosition::TopRight:     return "top_right";
+    case HudPosition::BottomLeft:   return "bottom_left";
+    case HudPosition::BottomCenter: return "bottom_center";
+    default:                        return "top_left";
+    }
 }
 
 bool PluginSettings::ParsePosition(std::string_view text, HudPosition& outPos)
 {
-    const std::string lower = ToLower(Trim(text));
-    if (lower == "top")
+    std::string lower = ToLower(Trim(text));
+    std::replace(lower.begin(), lower.end(), '-', '_');
+    if (lower == "top_left" || lower == "topleft" || lower == "top" || lower == "tl")
     {
-        outPos = HudPosition::Top;
+        outPos = HudPosition::TopLeft;
         return true;
     }
-    if (lower == "bottom")
+    if (lower == "top_center" || lower == "topcenter" || lower == "tc" || lower == "center")
     {
-        outPos = HudPosition::Bottom;
+        outPos = HudPosition::TopCenter;
+        return true;
+    }
+    if (lower == "top_right" || lower == "topright" || lower == "tr")
+    {
+        outPos = HudPosition::TopRight;
+        return true;
+    }
+    if (lower == "bottom_left" || lower == "bottomleft" || lower == "bottom" || lower == "bl")
+    {
+        outPos = HudPosition::BottomLeft;
+        return true;
+    }
+    if (lower == "bottom_center" || lower == "bottomcenter" || lower == "bc")
+    {
+        outPos = HudPosition::BottomCenter;
         return true;
     }
     return false;
@@ -200,6 +224,20 @@ bool PluginSettings::Load(const std::filesystem::path& filePath)
             if (key == "enabled") { enabled = ParseBool(val, enabled); }
             else if (key == "mode") { HudMode m = mode; if (ParseMode(val, m)) mode = m; }
             else if (key == "position") { HudPosition p = position; if (ParsePosition(val, p)) position = p; }
+            else if (key == "font_size")
+            {
+                if (ToLower(Trim(val)) == "auto")
+                {
+                    fontSize = 0;
+                }
+                else
+                {
+                    const int parsed = ParseInt(val, fontSize, 0, 36);
+                    fontSize = (parsed > 0 && parsed < 10) ? 10 : parsed;
+                }
+            }
+            else if (key == "offset_x") { offsetX = ParseInt(val, offsetX, -2000, 2000); }
+            else if (key == "offset_y") { offsetY = ParseInt(val, offsetY, -2000, 2000); }
             else if (key == "draggable") { draggable = ParseBool(val, draggable); }
             else if (key == "show_rci_bar") { showRciBar = ParseBool(val, showRciBar); }
             else if (key == "show_fps") { showFps = ParseBool(val, showFps); }
@@ -244,6 +282,9 @@ bool PluginSettings::Save(const std::filesystem::path& filePath) const
         << "enabled = " << BoolStr(enabled) << "\n"
         << "mode = " << ModeToString(mode) << "\n"
         << "position = " << PositionToString(position) << "\n"
+        << "font_size = " << (fontSize == 0 ? std::string("auto") : std::to_string(fontSize)) << "\n"
+        << "offset_x = " << offsetX << "\n"
+        << "offset_y = " << offsetY << "\n"
         << "draggable = " << BoolStr(draggable) << "\n"
         << "show_rci_bar = " << BoolStr(showRciBar) << "\n"
         << "show_fps = " << BoolStr(showFps) << "\n"

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(SC3K-LiveHUD VERSION 1.0.0 LANGUAGES C CXX)
+project(SC3K-LiveHUD VERSION 1.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -17,6 +17,7 @@ add_library(sc3k_live_hud_core STATIC
     src/PluginSettings.cpp
     src/AlertEngine.cpp
     src/HudFormatter.cpp
+    src/HudLayout.cpp
     src/Logger.cpp
 )
 target_include_directories(sc3k_live_hud_core PUBLIC

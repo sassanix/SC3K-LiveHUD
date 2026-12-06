@@ -17,8 +17,11 @@ enum class HudMode
 
 enum class HudPosition
 {
-    Top,
-    Bottom,
+    TopLeft,
+    TopCenter,
+    TopRight,
+    BottomLeft,
+    BottomCenter,
 };
 
 enum class LogLevel
@@ -33,7 +36,10 @@ struct PluginSettings
     // [general]
     bool enabled = true;
     HudMode mode = HudMode::Standard;
-    HudPosition position = HudPosition::Top;
+    HudPosition position = HudPosition::TopLeft;
+    int fontSize = 0; // 0 = auto-scale to screen resolution; or 10-36 px
+    int offsetX = 0;
+    int offsetY = 0;
     bool draggable = false;
     bool showRciBar = false;
     bool showFps = true;
